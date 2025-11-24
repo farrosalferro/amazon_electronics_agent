@@ -1,0 +1,41 @@
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+
+WORKDIR /app
+
+# Enable bytecode compilation and Python optimization
+ENV UV_COMPILE_BYTECODE=1
+ENV PYTHONOPTIMIZE=1
+ENV UV_LINK_MODE=copy
+
+# set python path
+ENV PTYHONPATH="/app/src:$PYTHONPATH"
+
+# copy dependency files
+COPY pyproject.toml uv.lock ./
+
+# install dependencies
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen
+
+# copy application code
+COPY src/api ./src/api/
+
+# pre-compile python
+RUN python -m compileall ./src/api
+
+# set PATH
+ENV PATH="/app/.venv/bin:$PATH"
+
+# create non-root user and set permissions
+RUN addgroup --system app && \
+    adduser --system --ingroup app app && \
+    chown -R app:app /app
+
+# switch to non-root user
+USER app
+
+# expose fastapi port
+EXPOSE 8000
+
+# command to run the app
+CMD ["uvicorn", "src.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
