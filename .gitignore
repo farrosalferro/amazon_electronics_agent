@@ -8,4 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
-data
+data/
+qdrant_storage/
+postgres_data/
+notebooks/
+.env
+ls_bkp_api_key.txt
+openai_bkp_api_key.txt
