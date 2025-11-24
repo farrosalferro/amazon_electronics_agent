@@ -5,7 +5,7 @@ from src.api.agent.graph import State
 
 from time import sleep
 
-ACC_THRESHOLD = 0.6
+ACC_THRESHOLD = 0.7
 SLEEP_TIME = 5
 
 ls_client = Client()
